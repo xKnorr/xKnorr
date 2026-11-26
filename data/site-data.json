@@ -1,14 +1,21 @@
 {
   "siteTitle": "xKnorr • Developer",
   "heroTitle": "xKnorr",
-  "heroBio": "Developer & Owner. Modern web teknolojileri, backend sistemleri ve açık kaynak projeler üzerine çalışıyorum.",
+  "heroBio": "Developer & Owner. Modern web mimarileri, backend sistemleri ve açık kaynak projeler geliştiriyorum.",
   "avatarUrl": "https://avatars.githubusercontent.com/u/106427249?v=4",
   "githubUsername": "xKnorr",
+  "discordId": "",
+  "discordTag": "xknorr",
+  "titles": [
+    "Developer & Owner",
+    "Open Source Enthusiast",
+    "Systems & Backend Tinkerer"
+  ],
   "socialLinks": {
     "github": "https://github.com/xKnorr",
     "linkedin": "",
     "twitter": "",
-    "email": ""
+    "email": "iletisim@xknorr.dev"
   },
   "skills": [
     "JavaScript",
@@ -19,6 +26,26 @@
     "Git",
     "REST APIs",
     "Linux"
+  ],
+  "timeline": [
+    {
+      "id": "time-1",
+      "year": "2026",
+      "title": "Modern Web & Açık Kaynak",
+      "description": "Vanilla mimariler, performans odaklı arayüzler ve kişisel açık kaynak projeleri."
+    },
+    {
+      "id": "time-2",
+      "year": "2024",
+      "title": "Backend & Sistem Çözümleri",
+      "description": "API entegrasyonları, sunucu yönetimi ve sistem optimizasyonları."
+    },
+    {
+      "id": "time-3",
+      "year": "2022",
+      "title": "GitHub & Yazılım Başlangıcı",
+      "description": "Açık kaynak dünyasına giriş ve ilk kodlama projeleri."
+    }
   ],
   "footerText": "© 2026 xKnorr",
   "posts": [
@@ -35,7 +62,7 @@
       "title": "Minimalist ve hafif web geliştirme",
       "date": "2026-11-20",
       "tag": "Not",
-      "summary": "Gereksiz kütüphane ve bağımlılıklar olmadan sadece vanilla JS ve modern CSS kullanarak hızlı ve temiz arayüzler inşa etmek üzerine.",
+      "summary": "Gereksiz kütüphaneler olmadan sadece vanilla JS ve modern CSS kullanarak hızlı ve temiz arayüzler inşa etmek üzerine.",
       "url": ""
     }
   ],

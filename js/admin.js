@@ -1,7 +1,6 @@
 (() => {
   const $ = (id) => document.getElementById(id);
 
-  // Theme
   const themeBtn = $("theme-btn");
   const initTheme = () => {
     const saved = localStorage.getItem("theme");
@@ -32,13 +31,13 @@
   if (themeBtn) themeBtn.addEventListener("click", toggleTheme);
   initTheme();
 
-  // Storage Keys
   const KEYS = {
     hash: "admin_pwd_hash",
-    legacyHash: "admin_password_hash",
     auth: "admin_auth",
     preview: "site_preview_data"
   };
+
+  const DEFAULT_HASH = "8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918";
 
   let editingId = null;
 
@@ -62,8 +61,9 @@
       .join("");
   };
 
+  const getSavedHash = () => localStorage.getItem(KEYS.hash) || DEFAULT_HASH;
+
   const showView = (view) => {
-    $("setup-view").hidden = view !== "setup";
     $("login-view").hidden = view !== "login";
     $("dashboard-view").hidden = view !== "dashboard";
     $("logout-btn").hidden = view !== "dashboard";
@@ -90,8 +90,13 @@
     $("input-site-title").value = data.siteTitle || "";
     $("input-hero-title").value = data.heroTitle || "";
     $("input-hero-bio").value = data.heroBio || "";
+    $("input-titles").value = Array.isArray(data.titles) ? data.titles.join(", ") : "";
     $("input-avatar-url").value = data.avatarUrl || "";
     $("input-footer-text").value = data.footerText || "";
+
+    $("input-discord-id").value = data.discordId || "";
+    $("input-discord-tag").value = data.discordTag || "";
+
     $("input-github-user").value = data.githubUsername || "";
     $("input-social-linkedin").value = social.linkedin || "";
     $("input-social-twitter").value = social.twitter || "";
@@ -100,7 +105,62 @@
 
     $("json-output").value = JSON.stringify(data, null, 2);
     renderPosts(data.posts || []);
+    renderTimelineAdmin(data.timeline || []);
   };
+
+  const renderTimelineAdmin = (items) => {
+    const list = $("admin-timeline-list");
+    if (!list) return;
+
+    if (!items.length) {
+      list.innerHTML = `<div class="empty-state">Henüz eklenmiş aşama yok.</div>`;
+      return;
+    }
+
+    list.innerHTML = items.map((t) => `
+      <div class="timeline-admin-card">
+        <div>
+          <span class="timeline-admin-year">${t.year}</span>
+          <h4 class="timeline-admin-title">${t.title}</h4>
+          <p class="timeline-admin-desc">${t.description}</p>
+        </div>
+        <button type="button" class="btn-sm del-time-btn" data-id="${t.id}">Sil</button>
+      </div>
+    `).join("");
+
+    list.querySelectorAll(".del-time-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const data = await getData();
+        data.timeline = (data.timeline || []).filter((x) => x.id !== btn.dataset.id);
+        localStorage.setItem(KEYS.preview, JSON.stringify(data));
+        await refreshUI();
+        notify("time-msg", "Aşama silindi.", "success");
+      });
+    });
+  };
+
+  $("timeline-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const year = $("time-year").value.trim();
+    const title = $("time-title").value.trim();
+    const desc = $("time-desc").value.trim();
+    if (!year || !title) return;
+
+    const data = await getData();
+    const timeline = data.timeline || [];
+    timeline.unshift({
+      id: `time-${Date.now()}`,
+      year,
+      title,
+      description: desc
+    });
+
+    data.timeline = timeline;
+    localStorage.setItem(KEYS.preview, JSON.stringify(data));
+    $("timeline-form").reset();
+    await refreshUI();
+    notify("time-msg", "Yeni aşama eklendi.", "success");
+  });
 
   const renderPosts = (posts) => {
     const list = $("admin-posts-list");
@@ -170,20 +230,11 @@
     notify("post-msg", "Not silindi.", "success");
   };
 
-  // Auth & View Init
-  const getSavedHash = () => localStorage.getItem(KEYS.hash) || localStorage.getItem(KEYS.legacyHash);
-
   const init = async () => {
     const today = new Date().toISOString().split("T")[0];
     if ($("post-date")) $("post-date").value = today;
 
-    const hash = getSavedHash();
     const isAuthed = sessionStorage.getItem(KEYS.auth) === "true";
-
-    if (!hash) {
-      showView("setup");
-      return;
-    }
     if (!isAuthed) {
       showView("login");
       return;
@@ -192,36 +243,19 @@
     await refreshUI();
   };
 
-  // Setup Form
-  $("setup-form")?.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const p1 = $("setup-password").value;
-    const p2 = $("setup-password-confirm").value;
-    if (p1 !== p2) {
-      notify("setup-msg", "Şifreler uyuşmuyor.", "error");
-      return;
-    }
-    const hash = await sha256(p1);
-    localStorage.setItem(KEYS.hash, hash);
-    sessionStorage.setItem(KEYS.auth, "true");
-    showView("dashboard");
-    await refreshUI();
-  });
-
-  // Login Form
   $("login-form")?.addEventListener("submit", async (e) => {
     e.preventDefault();
     const pass = $("login-password").value;
     const inputHash = await sha256(pass);
-    const saved = getSavedHash();
+    const targetHash = getSavedHash();
 
-    if (inputHash === saved) {
+    if (inputHash === targetHash) {
       sessionStorage.setItem(KEYS.auth, "true");
       $("login-password").value = "";
       showView("dashboard");
       await refreshUI();
     } else {
-      notify("login-msg", "Hatalı şifre.", "error");
+      notify("login-msg", "Hatalı şifre. Varsayılan şifre: admin", "error");
     }
   });
 
@@ -230,7 +264,6 @@
     showView("login");
   });
 
-  // Save Settings
   $("settings-form")?.addEventListener("submit", async (e) => {
     e.preventDefault();
     const data = await getData();
@@ -241,7 +274,10 @@
       siteTitle: $("input-site-title").value.trim(),
       heroTitle: $("input-hero-title").value.trim(),
       heroBio: $("input-hero-bio").value.trim(),
+      titles: $("input-titles").value.split(",").map((s) => s.trim()).filter(Boolean),
       avatarUrl: $("input-avatar-url").value.trim(),
+      discordId: $("input-discord-id").value.trim(),
+      discordTag: $("input-discord-tag").value.trim(),
       githubUsername: ghUser,
       socialLinks: {
         github: ghUser ? `https://github.com/${ghUser}` : "",
@@ -262,10 +298,9 @@
     localStorage.removeItem(KEYS.preview);
     resetPostForm();
     await refreshUI();
-    notify("save-msg", "Önizleme sıfırlandı, orijinal json verileri devrede.", "info");
+    notify("save-msg", "Önizleme sıfırlandı, orijinal JSON verileri devrede.", "info");
   });
 
-  // Post Form
   $("post-form")?.addEventListener("submit", async (e) => {
     e.preventDefault();
     const title = $("post-title").value.trim();
@@ -299,7 +334,6 @@
 
   $("cancel-edit-btn")?.addEventListener("click", resetPostForm);
 
-  // JSON Actions
   $("download-json-btn")?.addEventListener("click", () => {
     const blob = new Blob([$("json-output").value], { type: "application/json" });
     const url = URL.createObjectURL(blob);
@@ -339,22 +373,21 @@
     reader.readAsText(file);
   });
 
-  // Change Password
   $("change-pwd-form")?.addEventListener("submit", async (e) => {
     e.preventDefault();
     const curr = $("curr-pwd").value;
     const next = $("new-pwd").value;
     const currHash = await sha256(curr);
-    const saved = getSavedHash();
+    const targetHash = getSavedHash();
 
-    if (currHash !== saved) {
+    if (currHash !== targetHash) {
       notify("pwd-msg", "Mevcut şifre hatalı.", "error");
       return;
     }
     const nextHash = await sha256(next);
     localStorage.setItem(KEYS.hash, nextHash);
     $("change-pwd-form").reset();
-    notify("pwd-msg", "Şifreniz güncellendi.", "success");
+    notify("pwd-msg", "Şifreniz başarıyla güncellendi!", "success");
   });
 
   init();

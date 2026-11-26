@@ -3,10 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>xKnorr</title>
+  <title>xKnorr • Developer</title>
+  
+  <meta name="description" content="xKnorr — Developer & Owner. Modern web mimarileri, backend sistemleri ve açık kaynak projeler." />
+  <meta name="keywords" content="xKnorr, developer, portfolio, web development, javascript, python, open source" />
+  <meta name="author" content="xKnorr" />
+  
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="xKnorr • Developer" />
+  <meta property="og:description" content="Modern web mimarileri, backend sistemleri ve açık kaynak projeler." />
+  <meta property="og:image" content="https://avatars.githubusercontent.com/u/106427249?v=4" />
+  
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="xKnorr • Developer" />
+  <meta name="twitter:description" content="Developer & Owner portfolio ve açık kaynak projeler." />
+  <meta name="twitter:image" content="https://avatars.githubusercontent.com/u/106427249?v=4" />
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2338bdf8'><path d='M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5'/></svg>" />
   <link rel="stylesheet" href="css/style.css" />
   <script>
-    // FOUC önleme
     const t = localStorage.getItem("theme");
     if (t === "light" || (!t && window.matchMedia("(prefers-color-scheme: light)").matches)) {
       document.documentElement.setAttribute("data-theme", "light");
@@ -23,9 +38,19 @@
 
       <nav class="nav">
         <a href="#yetenekler">Yetenekler</a>
+        <a href="#zaman-cizelgesi">Zaman Çizelgesi</a>
         <a href="#projeler">Projeler</a>
         <a href="#notlar">Notlar</a>
-        <button type="button" id="theme-btn" class="theme-btn" aria-label="Tema"></button>
+        <a href="#iletisim">İletişim</a>
+        
+        <button type="button" id="term-toggle-btn" class="icon-btn" title="Terminal (Ctrl + `)" aria-label="Terminal">
+          <svg viewBox="0 0 24 24">
+            <polyline points="4 17 10 11 4 5"></polyline>
+            <line x1="12" y1="19" x2="20" y2="19"></line>
+          </svg>
+        </button>
+
+        <button type="button" id="theme-btn" class="icon-btn" aria-label="Tema"></button>
         <a href="admin.html" class="admin-link">Admin</a>
       </nav>
     </div>
@@ -33,9 +58,19 @@
 
   <main>
     <section class="hero">
-      <div class="avatar-wrap" id="avatar-box"></div>
+      <div class="avatar-wrap" id="avatar-box">
+        <span id="status-dot" class="status-dot"></span>
+      </div>
       <div class="hero-body">
         <h1 class="hero-title" id="hero-title">xKnorr</h1>
+        
+        <div class="typewriter-line">
+          <span id="typewriter-text"></span>
+          <span class="typewriter-cursor"></span>
+        </div>
+
+        <div id="activity-box"></div>
+
         <p class="hero-bio" id="hero-bio"></p>
         <div class="social-bar" id="social-links"></div>
       </div>
@@ -44,9 +79,17 @@
     <section id="yetenekler">
       <div class="section-head">
         <h2 class="section-title">Yetenekler & Araçlar</h2>
-        <p class="section-sub">Çalışmalarımda kullandığım teknolojiler</p>
+        <p class="section-sub">Geliştirme süreçlerimde sıkça kullandığım teknolojiler</p>
       </div>
       <div class="skills-list" id="skills-list"></div>
+    </section>
+
+    <section id="zaman-cizelgesi">
+      <div class="section-head">
+        <h2 class="section-title">Gelişim & Zaman Çizelgesi</h2>
+        <p class="section-sub">Yazılım yolculuğumdaki önemli aşamalar</p>
+      </div>
+      <div class="timeline" id="timeline-list"></div>
     </section>
 
     <section id="projeler">
@@ -72,8 +115,8 @@
 
     <section id="notlar">
       <div class="section-head">
-        <h2 class="section-title">Notlar</h2>
-        <p class="section-sub">Yazılım ve teknoloji üzerine kısa paylaşımlar</p>
+        <h2 class="section-title">Notlar & Yazılar</h2>
+        <p class="section-sub">Teknoloji ve yazılım üzerine kısa teknik notlar</p>
       </div>
 
       <div class="filter-bar">
@@ -89,14 +132,77 @@
 
       <div id="posts-list" class="grid"></div>
     </section>
+
+    <section id="iletisim">
+      <div class="section-head">
+        <h2 class="section-title">İletişim</h2>
+        <p class="section-sub">Bana ulaşmak veya projeler hakkında konuşmak için</p>
+      </div>
+
+      <div class="contact-grid">
+        <div class="contact-card">
+          <h3 class="contact-card-title">Hızlı Bağlantılar</h3>
+          <p class="contact-card-desc">Tek tıkla panoya kopyalayabilir veya doğrudan e-posta gönderebilirsiniz.</p>
+
+          <div class="copy-row">
+            <div>
+              <span class="copy-label">E-Posta</span>
+              <span id="contact-email-text" class="copy-val">iletisim@xknorr.dev</span>
+            </div>
+            <button type="button" class="copy-btn" data-target="contact-email-text">Kopyala</button>
+          </div>
+
+          <div class="copy-row">
+            <div>
+              <span class="copy-label">Discord</span>
+              <span id="contact-discord-text" class="copy-val">xknorr</span>
+            </div>
+            <button type="button" class="copy-btn" data-target="contact-discord-text">Kopyala</button>
+          </div>
+        </div>
+
+        <div class="contact-card">
+          <h3 class="contact-card-title">Mesaj Bırak</h3>
+          <form id="contact-form" class="form-grid">
+            <input type="text" id="contact-name" placeholder="Adınız" required />
+            <input type="email" id="contact-email" placeholder="E-Posta adresiniz" required />
+            <textarea id="contact-msg" rows="3" placeholder="Mesajınız..." required></textarea>
+            <button type="submit" class="btn contact-btn">Mesaj Gönder</button>
+          </form>
+          <div id="contact-form-msg" class="alert"></div>
+        </div>
+      </div>
+    </section>
   </main>
+
+  <div class="terminal-overlay" id="terminal-overlay">
+    <div class="terminal-window">
+      <div class="terminal-header">
+        <div class="terminal-dots">
+          <span class="dot red"></span>
+          <span class="dot yellow"></span>
+          <span class="dot green"></span>
+        </div>
+        <span class="terminal-title">xknorr@terminal:~</span>
+        <button type="button" class="terminal-close" id="term-close-btn">&times;</button>
+      </div>
+      <div class="terminal-body">
+        <div id="terminal-output"></div>
+        <div class="terminal-input-row">
+          <span class="terminal-prompt">xknorr@portfolio:~$</span>
+          <input type="text" class="terminal-input" id="terminal-input" autocomplete="off" spellcheck="false" />
+        </div>
+      </div>
+    </div>
+  </div>
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <p id="footer-text" style="margin: 0;"></p>
+      <p id="footer-text"></p>
       <div class="footer-links">
         <a href="#projeler">Projeler</a>
         <a href="#notlar">Notlar</a>
+        <a href="#iletisim">İletişim</a>
         <a href="admin.html">Admin</a>
       </div>
     </div>

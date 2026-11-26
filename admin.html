@@ -18,47 +18,31 @@
     <div class="header-inner">
       <a href="index.html" class="brand">← Siteye Dön</a>
       <div class="btn-bar">
-        <button type="button" id="theme-btn" class="theme-btn" aria-label="Tema"></button>
+        <button type="button" id="theme-btn" class="icon-btn" aria-label="Tema"></button>
         <button type="button" id="logout-btn" class="btn secondary" hidden>Çıkış Yap</button>
       </div>
     </div>
   </header>
 
   <main class="admin-wrap">
-    <!-- Kurulum -->
-    <section id="setup-view" class="panel" hidden>
-      <h2>Yönetici Şifresi Oluştur</h2>
-      <p class="section-sub" style="margin-bottom: 16px;">Bu tarayıcıda paneli kilitlemek için bir şifre belirleyin.</p>
-      <form id="setup-form" class="form-grid">
-        <div class="field">
-          <label for="setup-password">Şifre (min 6 karakter)</label>
-          <input type="password" id="setup-password" minlength="6" required />
-        </div>
-        <div class="field">
-          <label for="setup-password-confirm">Şifre Tekrar</label>
-          <input type="password" id="setup-password-confirm" minlength="6" required />
-        </div>
-        <button type="submit" class="btn">Kurulumu Tamamla</button>
-      </form>
-      <div id="setup-msg" class="alert"></div>
-    </section>
+    <section id="login-view" class="panel">
+      <h2>Yönetim Paneline Giriş</h2>
+      <p class="section-sub">
+        Site içeriklerini ve ayarlarını düzenlemek için şifrenizi girin.
+        <br><small class="admin-tip">Varsayılan şifre: <code>admin</code></small>
+      </p>
 
-    <!-- Giriş -->
-    <section id="login-view" class="panel" hidden>
-      <h2>Giriş Yap</h2>
       <form id="login-form" class="form-grid">
         <div class="field">
           <label for="login-password">Şifre</label>
-          <input type="password" id="login-password" required />
+          <input type="password" id="login-password" required placeholder="Şifrenizi girin..." autofocus />
         </div>
-        <button type="submit" class="btn">Paneli Aç</button>
+        <button type="submit" class="btn">Giriş Yap</button>
       </form>
       <div id="login-msg" class="alert"></div>
     </section>
 
-    <!-- Dashboard -->
     <div id="dashboard-view" hidden>
-      <!-- Ayarlar -->
       <section class="panel">
         <h2>Site & Profil Ayarları</h2>
         <form id="settings-form" class="form-grid">
@@ -78,6 +62,12 @@
             <textarea id="input-hero-bio" rows="2"></textarea>
           </div>
 
+          <div class="field">
+            <label for="input-titles">Daktilo Unvanları (Virgülle ayırın)</label>
+            <input type="text" id="input-titles" placeholder="Developer & Owner, Open Source Enthusiast, Systems Tinkerer..." />
+            <small>Hero alanında sırayla yazılıp silinen unvanlar.</small>
+          </div>
+
           <div class="row-2">
             <div class="field">
               <label for="input-avatar-url">Avatar Görsel URL</label>
@@ -86,6 +76,19 @@
             <div class="field">
               <label for="input-footer-text">Footer Metni</label>
               <input type="text" id="input-footer-text" />
+            </div>
+          </div>
+
+          <h3>Discord & Canlı Durum (Lanyard)</h3>
+          <div class="row-2">
+            <div class="field">
+              <label for="input-discord-id">Discord Kullanıcı ID (Opsiyonel)</label>
+              <input type="text" id="input-discord-id" placeholder="Örn: 106427249123456789" />
+              <small>Avatarda canlı online/idle/Spotify durumu için.</small>
+            </div>
+            <div class="field">
+              <label for="input-discord-tag">Discord Kullanıcı Adı</label>
+              <input type="text" id="input-discord-tag" placeholder="Örn: xknorr" />
             </div>
           </div>
 
@@ -107,7 +110,7 @@
               <input type="url" id="input-social-twitter" placeholder="https://..." />
             </div>
             <div class="field">
-              <label for="input-social-email">E-Posta</label>
+              <label for="input-social-email">İletişim E-Posta</label>
               <input type="email" id="input-social-email" placeholder="iletisim@..." />
             </div>
           </div>
@@ -118,7 +121,7 @@
             <input type="text" id="input-skills" placeholder="JavaScript, Node.js, Python, Git..." />
           </div>
 
-          <div class="btn-bar" style="margin-top: 8px;">
+          <div class="btn-bar">
             <button type="submit" class="btn">Ayarları Kaydet</button>
             <button type="button" id="reset-preview-btn" class="btn secondary">Önizlemeyi Sıfırla</button>
           </div>
@@ -126,7 +129,33 @@
         <div id="save-msg" class="alert"></div>
       </section>
 
-      <!-- Notlar Yönetimi -->
+      <section class="panel">
+        <h2>Zaman Çizelgesi (Deneyim & Gelişim)</h2>
+        <form id="timeline-form" class="form-grid">
+          <div class="row-2">
+            <div class="field">
+              <label for="time-year">Yıl / Dönem</label>
+              <input type="text" id="time-year" placeholder="Örn: 2026 veya 2024 - 2025" required />
+            </div>
+            <div class="field">
+              <label for="time-title">Aşama / Başlık</label>
+              <input type="text" id="time-title" placeholder="Örn: Modern Web & Açık Kaynak" required />
+            </div>
+          </div>
+          <div class="field">
+            <label for="time-desc">Açıklama</label>
+            <textarea id="time-desc" rows="2" placeholder="Neler öğrendin, ne yaptın..." required></textarea>
+          </div>
+          <div class="btn-bar">
+            <button type="submit" id="time-submit-btn" class="btn">Aşama Ekle</button>
+          </div>
+        </form>
+        <div id="time-msg" class="alert"></div>
+
+        <h3 class="panel-subhead">Mevcut Aşamalar</h3>
+        <div id="admin-timeline-list" class="admin-timeline-list"></div>
+      </section>
+
       <section class="panel">
         <h2>Not Ekle / Düzenle</h2>
         <form id="post-form" class="form-grid">
@@ -153,8 +182,8 @@
           </div>
 
           <div class="field">
-            <label for="post-summary">Özet / İçerik</label>
-            <textarea id="post-summary" rows="3" required></textarea>
+            <label for="post-summary">Özet / İçerik (Markdown kod blokları desteklenir)</label>
+            <textarea id="post-summary" rows="3" required placeholder="`kod` veya ```kod bloğu``` kullanabilirsiniz"></textarea>
           </div>
 
           <div class="btn-bar">
@@ -164,44 +193,42 @@
         </form>
         <div id="post-msg" class="alert"></div>
 
-        <h3 style="margin-top: 24px;">Mevcut Notlar</h3>
-        <div id="admin-posts-list" class="grid" style="margin-top: 12px;"></div>
+        <h3 class="panel-subhead">Mevcut Notlar</h3>
+        <div id="admin-posts-list" class="grid"></div>
       </section>
 
-      <!-- JSON İşlemleri -->
       <section class="panel">
         <h2>Veri Senkronizasyonu (JSON)</h2>
-        <p class="section-sub" style="margin-bottom: 14px;">
-          Yapılan değişiklikler yerel önizlemede etkindir. Sitede kalıcı olması için <b>site-data.json İndir</b> diyerek <code>data/site-data.json</code> dosyasının üzerine yazın.
+        <p class="section-sub">
+          Yapılan değişiklikler anlık yerel önizlemededir. Sitede kalıcı olması için <b>site-data.json İndir</b> diyerek <code>data/site-data.json</code> dosyasının üzerine kaydedin.
         </p>
 
-        <div class="btn-bar" style="margin-bottom: 12px;">
+        <div class="btn-bar json-bar">
           <button type="button" id="download-json-btn" class="btn">site-data.json İndir</button>
           <button type="button" id="copy-json-btn" class="btn secondary">Panoya Kopyala</button>
-          <label class="btn secondary" style="cursor: pointer; margin: 0;">
+          <label class="btn secondary file-upload-btn">
             JSON Yükle
-            <input type="file" id="import-json-file" accept=".json" style="display: none;" />
+            <input type="file" id="import-json-file" accept=".json" class="hidden-input" />
           </label>
         </div>
 
         <textarea id="json-output" rows="10" readonly></textarea>
       </section>
 
-      <!-- Şifre Değiştir -->
       <section class="panel">
         <h2>Şifre Değiştir</h2>
         <form id="change-pwd-form" class="form-grid">
           <div class="row-2">
             <div class="field">
               <label for="curr-pwd">Mevcut Şifre</label>
-              <input type="password" id="curr-pwd" required />
+              <input type="password" id="curr-pwd" required placeholder="admin" />
             </div>
             <div class="field">
               <label for="new-pwd">Yeni Şifre</label>
-              <input type="password" id="new-pwd" minlength="6" required />
+              <input type="password" id="new-pwd" minlength="4" required placeholder="Yeni şifreniz..." />
             </div>
           </div>
-          <button type="submit" class="btn secondary" style="justify-self: start;">Şifreyi Güncelle</button>
+          <button type="submit" class="btn secondary self-start">Şifreyi Güncelle</button>
         </form>
         <div id="pwd-msg" class="alert"></div>
       </section>
