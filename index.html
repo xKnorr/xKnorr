@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>xKnorr</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script>
+    // FOUC önleme
+    const t = localStorage.getItem("theme");
+    if (t === "light" || (!t && window.matchMedia("(prefers-color-scheme: light)").matches)) {
+      document.documentElement.setAttribute("data-theme", "light");
+    }
+  </script>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="index.html" class="brand">
+        <span id="brand-name">xKnorr</span>
+      </a>
+
+      <nav class="nav">
+        <a href="#yetenekler">Yetenekler</a>
+        <a href="#projeler">Projeler</a>
+        <a href="#notlar">Notlar</a>
+        <button type="button" id="theme-btn" class="theme-btn" aria-label="Tema"></button>
+        <a href="admin.html" class="admin-link">Admin</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="avatar-wrap" id="avatar-box"></div>
+      <div class="hero-body">
+        <h1 class="hero-title" id="hero-title">xKnorr</h1>
+        <p class="hero-bio" id="hero-bio"></p>
+        <div class="social-bar" id="social-links"></div>
+      </div>
+    </section>
+
+    <section id="yetenekler">
+      <div class="section-head">
+        <h2 class="section-title">Yetenekler & Araçlar</h2>
+        <p class="section-sub">Çalışmalarımda kullandığım teknolojiler</p>
+      </div>
+      <div class="skills-list" id="skills-list"></div>
+    </section>
+
+    <section id="projeler">
+      <div class="section-head">
+        <h2 class="section-title">Projeler</h2>
+        <p class="section-sub">Açık kaynak çalışmalarım ve depolarım</p>
+      </div>
+
+      <div class="filter-bar">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="search" id="projects-search" class="search-input" placeholder="Projelerde ara..." />
+        </div>
+        <div class="filter-tags" id="repo-filters"></div>
+      </div>
+
+      <div id="projects-status"></div>
+      <div id="projects-list" class="grid"></div>
+    </section>
+
+    <section id="notlar">
+      <div class="section-head">
+        <h2 class="section-title">Notlar</h2>
+        <p class="section-sub">Yazılım ve teknoloji üzerine kısa paylaşımlar</p>
+      </div>
+
+      <div class="filter-bar">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="search" id="posts-search" class="search-input" placeholder="Notlarda ara..." />
+        </div>
+        <div class="filter-tags" id="posts-filters"></div>
+      </div>
+
+      <div id="posts-list" class="grid"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p id="footer-text" style="margin: 0;"></p>
+      <div class="footer-links">
+        <a href="#projeler">Projeler</a>
+        <a href="#notlar">Notlar</a>
+        <a href="admin.html">Admin</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+</body>
+</html>
