@@ -37,13 +37,19 @@
       </a>
 
       <nav class="nav">
-        <a href="#yetenekler">Yetenekler</a>
-        <a href="#zaman-cizelgesi">Zaman Çizelgesi</a>
-        <a href="#projeler">Projeler</a>
-        <a href="#notlar">Notlar</a>
-        <a href="#iletisim">İletişim</a>
+        <a href="#yetenekler" data-i18n="nav.skills">Yetenekler</a>
+        <a href="#zaman-cizelgesi" data-i18n="nav.timeline">Zaman Çizelgesi</a>
+        <a href="#projeler" data-i18n="nav.projects">Projeler</a>
+        <a href="#notlar" data-i18n="nav.notes">Notlar</a>
+        <a href="#iletisim" data-i18n="nav.contact">İletişim</a>
+
+        <button type="button" id="cmd-btn" class="cmd-badge-btn" aria-label="Komut Menüsü">
+          <span data-i18n="nav.commands">Komutlar</span> <kbd>⌘K</kbd>
+        </button>
+
+        <button type="button" id="lang-btn" class="lang-btn" aria-label="Dili Değiştir">EN</button>
         
-        <button type="button" id="term-toggle-btn" class="icon-btn" title="Terminal (Ctrl + `)" aria-label="Terminal">
+        <button type="button" id="term-toggle-btn" class="icon-btn" title="Terminal" aria-label="Terminal">
           <svg viewBox="0 0 24 24">
             <polyline points="4 17 10 11 4 5"></polyline>
             <line x1="12" y1="19" x2="20" y2="19"></line>
@@ -78,24 +84,24 @@
 
     <section id="yetenekler">
       <div class="section-head">
-        <h2 class="section-title">Yetenekler & Araçlar</h2>
-        <p class="section-sub">Geliştirme süreçlerimde sıkça kullandığım teknolojiler</p>
+        <h2 class="section-title" data-i18n="skills.title">Yetenekler & Araçlar</h2>
+        <p class="section-sub" data-i18n="skills.sub">Geliştirme süreçlerimde sıkça kullandığım teknolojiler</p>
       </div>
       <div class="skills-list" id="skills-list"></div>
     </section>
 
     <section id="zaman-cizelgesi">
       <div class="section-head">
-        <h2 class="section-title">Gelişim & Zaman Çizelgesi</h2>
-        <p class="section-sub">Yazılım yolculuğumdaki önemli aşamalar</p>
+        <h2 class="section-title" data-i18n="timeline.title">Gelişim & Zaman Çizelgesi</h2>
+        <p class="section-sub" data-i18n="timeline.sub">Yazılım yolculuğumdaki önemli aşamalar</p>
       </div>
       <div class="timeline" id="timeline-list"></div>
     </section>
 
     <section id="projeler">
       <div class="section-head">
-        <h2 class="section-title">Projeler</h2>
-        <p class="section-sub">Açık kaynak çalışmalarım ve depolarım</p>
+        <h2 class="section-title" data-i18n="projects.title">Projeler</h2>
+        <p class="section-sub" data-i18n="projects.sub">Açık kaynak çalışmalarım ve depolarım</p>
       </div>
 
       <div class="filter-bar">
@@ -104,7 +110,7 @@
             <circle cx="11" cy="11" r="8"></circle>
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
           </svg>
-          <input type="search" id="projects-search" class="search-input" placeholder="Projelerde ara..." />
+          <input type="search" id="projects-search" class="search-input" placeholder="Projelerde ara..." data-i18n-ph="projects.searchPh" />
         </div>
         <div class="filter-tags" id="repo-filters"></div>
       </div>
@@ -115,8 +121,8 @@
 
     <section id="notlar">
       <div class="section-head">
-        <h2 class="section-title">Notlar & Yazılar</h2>
-        <p class="section-sub">Teknoloji ve yazılım üzerine kısa teknik notlar</p>
+        <h2 class="section-title" data-i18n="notes.title">Notlar & Yazılar</h2>
+        <p class="section-sub" data-i18n="notes.sub">Teknoloji ve yazılım üzerine kısa teknik notlar</p>
       </div>
 
       <div class="filter-bar">
@@ -125,7 +131,7 @@
             <circle cx="11" cy="11" r="8"></circle>
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
           </svg>
-          <input type="search" id="posts-search" class="search-input" placeholder="Notlarda ara..." />
+          <input type="search" id="posts-search" class="search-input" placeholder="Notlarda ara..." data-i18n-ph="notes.searchPh" />
         </div>
         <div class="filter-tags" id="posts-filters"></div>
       </div>
@@ -135,21 +141,21 @@
 
     <section id="iletisim">
       <div class="section-head">
-        <h2 class="section-title">İletişim</h2>
-        <p class="section-sub">Bana ulaşmak veya projeler hakkında konuşmak için</p>
+        <h2 class="section-title" data-i18n="contact.title">İletişim</h2>
+        <p class="section-sub" data-i18n="contact.sub">Bana ulaşmak veya projeler hakkında konuşmak için</p>
       </div>
 
       <div class="contact-grid">
         <div class="contact-card">
-          <h3 class="contact-card-title">Hızlı Bağlantılar</h3>
-          <p class="contact-card-desc">Tek tıkla panoya kopyalayabilir veya doğrudan e-posta gönderebilirsiniz.</p>
+          <h3 class="contact-card-title" data-i18n="contact.quickTitle">Hızlı Bağlantılar</h3>
+          <p class="contact-card-desc" data-i18n="contact.quickDesc">Tek tıkla panoya kopyalayabilir veya doğrudan e-posta gönderebilirsiniz.</p>
 
           <div class="copy-row">
             <div>
               <span class="copy-label">E-Posta</span>
               <span id="contact-email-text" class="copy-val">iletisim@xknorr.dev</span>
             </div>
-            <button type="button" class="copy-btn" data-target="contact-email-text">Kopyala</button>
+            <button type="button" class="copy-btn" data-target="contact-email-text" data-i18n="contact.copyBtn">Kopyala</button>
           </div>
 
           <div class="copy-row">
@@ -157,17 +163,17 @@
               <span class="copy-label">Discord</span>
               <span id="contact-discord-text" class="copy-val">xknorr</span>
             </div>
-            <button type="button" class="copy-btn" data-target="contact-discord-text">Kopyala</button>
+            <button type="button" class="copy-btn" data-target="contact-discord-text" data-i18n="contact.copyBtn">Kopyala</button>
           </div>
         </div>
 
         <div class="contact-card">
-          <h3 class="contact-card-title">Mesaj Bırak</h3>
+          <h3 class="contact-card-title" data-i18n="contact.leaveTitle">Mesaj Bırak</h3>
           <form id="contact-form" class="form-grid">
-            <input type="text" id="contact-name" placeholder="Adınız" required />
-            <input type="email" id="contact-email" placeholder="E-Posta adresiniz" required />
-            <textarea id="contact-msg" rows="3" placeholder="Mesajınız..." required></textarea>
-            <button type="submit" class="btn contact-btn">Mesaj Gönder</button>
+            <input type="text" id="contact-name" placeholder="Adınız" data-i18n-ph="contact.namePh" required />
+            <input type="email" id="contact-email" placeholder="E-Posta adresiniz" data-i18n-ph="contact.emailPh" required />
+            <textarea id="contact-msg" rows="3" placeholder="Mesajınız..." data-i18n-ph="contact.msgPh" required></textarea>
+            <button type="submit" class="btn contact-btn" data-i18n="contact.sendBtn">Mesaj Gönder</button>
           </form>
           <div id="contact-form-msg" class="alert"></div>
         </div>
@@ -175,8 +181,24 @@
     </section>
   </main>
 
+  <div class="palette-overlay" id="palette-overlay">
+    <div class="palette-dialog">
+      <div class="palette-search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <input type="text" id="palette-input" class="palette-input" placeholder="Bir komut veya bölüm arayın..." data-i18n-ph="palette.inputPh" autocomplete="off" />
+      </div>
+      <div class="palette-list" id="palette-list"></div>
+      <div class="palette-footer">
+        <span data-i18n="palette.navHint">Gezinmek için <kbd>↑</kbd> <kbd>↓</kbd></span>
+        <span data-i18n="palette.runHint">Çalıştırmak için <kbd>↵</kbd></span>
+        <span data-i18n="palette.closeHint">Kapatmak için <kbd>ESC</kbd></span>
+      </div>
+    </div>
+  </div>
+
   <div class="terminal-overlay" id="terminal-overlay">
     <div class="terminal-window">
+      <canvas id="matrix-canvas" class="matrix-canvas"></canvas>
       <div class="terminal-header">
         <div class="terminal-dots">
           <span class="dot red"></span>
@@ -196,13 +218,15 @@
     </div>
   </div>
 
+  <canvas id="confetti-canvas" class="confetti-canvas"></canvas>
+
   <footer class="site-footer">
     <div class="footer-inner">
       <p id="footer-text"></p>
       <div class="footer-links">
-        <a href="#projeler">Projeler</a>
-        <a href="#notlar">Notlar</a>
-        <a href="#iletisim">İletişim</a>
+        <a href="#projeler" data-i18n="nav.projects">Projeler</a>
+        <a href="#notlar" data-i18n="nav.notes">Notlar</a>
+        <a href="#iletisim" data-i18n="nav.contact">İletişim</a>
         <a href="admin.html">Admin</a>
       </div>
     </div>

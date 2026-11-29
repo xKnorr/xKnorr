@@ -2,11 +2,17 @@
   "siteTitle": "xKnorr • Developer",
   "heroTitle": "xKnorr",
   "heroBio": "Developer & Owner. Modern web mimarileri, backend sistemleri ve açık kaynak projeler geliştiriyorum.",
+  "heroBio_en": "Developer & Owner. Building modern web architectures, backend systems, and open source projects.",
   "avatarUrl": "https://avatars.githubusercontent.com/u/106427249?v=4",
   "githubUsername": "xKnorr",
   "discordId": "",
   "discordTag": "xknorr",
   "titles": [
+    "Developer & Owner",
+    "Open Source Enthusiast",
+    "Systems & Backend Tinkerer"
+  ],
+  "titles_en": [
     "Developer & Owner",
     "Open Source Enthusiast",
     "Systems & Backend Tinkerer"
@@ -32,19 +38,25 @@
       "id": "time-1",
       "year": "2026",
       "title": "Modern Web & Açık Kaynak",
-      "description": "Vanilla mimariler, performans odaklı arayüzler ve kişisel açık kaynak projeleri."
+      "title_en": "Modern Web & Open Source",
+      "description": "Vanilla mimariler, performans odaklı arayüzler ve kişisel açık kaynak projeleri.",
+      "description_en": "Vanilla architectures, performance-focused interfaces, and personal open source projects."
     },
     {
       "id": "time-2",
       "year": "2024",
       "title": "Backend & Sistem Çözümleri",
-      "description": "API entegrasyonları, sunucu yönetimi ve sistem optimizasyonları."
+      "title_en": "Backend & Systems",
+      "description": "API entegrasyonları, sunucu yönetimi ve sistem optimizasyonları.",
+      "description_en": "API integrations, server management, and system optimizations."
     },
     {
       "id": "time-3",
       "year": "2022",
       "title": "GitHub & Yazılım Başlangıcı",
-      "description": "Açık kaynak dünyasına giriş ve ilk kodlama projeleri."
+      "title_en": "GitHub & Journey Start",
+      "description": "Açık kaynak dünyasına giriş ve ilk kodlama projeleri.",
+      "description_en": "Entering the open-source world and building initial software projects."
     }
   ],
   "footerText": "© 2026 xKnorr",
@@ -52,17 +64,23 @@
     {
       "id": "post-1",
       "title": "Kişisel sitemi yayına aldım",
+      "title_en": "Launched my personal portfolio",
       "date": "2026-11-26",
       "tag": "Duyuru",
+      "tag_en": "Announcement",
       "summary": "Projelerimi, aldığım teknik notları ve üzerinde çalıştığım fikirleri toparlayacağım kişisel alanımı oluşturdum.",
+      "summary_en": "Created my personal space to gather my projects, technical notes, and ideas I'm working on.",
       "url": ""
     },
     {
       "id": "post-2",
       "title": "Minimalist ve hafif web geliştirme",
+      "title_en": "Minimalist & lightweight web development",
       "date": "2026-11-20",
       "tag": "Not",
+      "tag_en": "Note",
       "summary": "Gereksiz kütüphaneler olmadan sadece vanilla JS ve modern CSS kullanarak hızlı ve temiz arayüzler inşa etmek üzerine.",
+      "summary_en": "On building fast and clean interfaces using only vanilla JS and modern CSS without unnecessary libraries.",
       "url": ""
     }
   ],
@@ -70,6 +88,7 @@
     {
       "name": "Kişisel Web Sitesi",
       "description": "Sıfır harici bağımlılıkla çalışan, dinamik GitHub entegrasyonlu ve admin panelli portföy sitesi.",
+      "description_en": "Zero-dependency personal portfolio featuring dynamic GitHub integration and client-side admin panel.",
       "language": "JavaScript",
       "url": "https://github.com/xKnorr",
       "homepage": ""

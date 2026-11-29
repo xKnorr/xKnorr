@@ -1,6 +1,85 @@
 (() => {
   const $ = (id) => document.getElementById(id);
 
+  const TRANSLATIONS = {
+    tr: {
+      "nav.skills": "Yetenekler",
+      "nav.timeline": "Zaman Çizelgesi",
+      "nav.projects": "Projeler",
+      "nav.notes": "Notlar",
+      "nav.contact": "İletişim",
+      "nav.commands": "Komutlar",
+      "skills.title": "Yetenekler & Araçlar",
+      "skills.sub": "Geliştirme süreçlerimde sıkça kullandığım teknolojiler",
+      "timeline.title": "Gelişim & Zaman Çizelgesi",
+      "timeline.sub": "Yazılım yolculuğumdaki önemli aşamalar",
+      "projects.title": "Projeler",
+      "projects.sub": "Açık kaynak çalışmalarım ve depolarım",
+      "projects.searchPh": "Projelerde ara...",
+      "notes.title": "Notlar & Yazılar",
+      "notes.sub": "Teknoloji ve yazılım üzerine kısa teknik notlar",
+      "notes.searchPh": "Notlarda ara...",
+      "contact.title": "İletişim",
+      "contact.sub": "Bana ulaşmak veya projeler hakkında konuşmak için",
+      "contact.quickTitle": "Hızlı Bağlantılar",
+      "contact.quickDesc": "Tek tıkla panoya kopyalayabilir veya doğrudan e-posta gönderebilirsiniz.",
+      "contact.copyBtn": "Kopyala",
+      "contact.copied": "Kopyalandı!",
+      "contact.leaveTitle": "Mesaj Bırak",
+      "contact.namePh": "Adınız",
+      "contact.emailPh": "E-Posta adresiniz",
+      "contact.msgPh": "Mesajınız...",
+      "contact.sendBtn": "Mesaj Gönder",
+      "contact.sentMsg": "Mesajınız alındı, teşekkürler!",
+      "palette.inputPh": "Bir komut veya bölüm arayın...",
+      "palette.navHint": "Gezinmek için ↑ ↓",
+      "palette.runHint": "Çalıştırmak için ↵",
+      "palette.closeHint": "Kapatmak için ESC",
+      "palette.noMatch": "Eşleşen komut bulunamadı.",
+      "filter.all": "Tümü",
+      "projects.empty": "Gösterilecek proje bulunamadı.",
+      "notes.empty": "Henüz paylaşılan bir not bulunmuyor."
+    },
+    en: {
+      "nav.skills": "Skills",
+      "nav.timeline": "Timeline",
+      "nav.projects": "Projects",
+      "nav.notes": "Notes",
+      "nav.contact": "Contact",
+      "nav.commands": "Commands",
+      "skills.title": "Skills & Tools",
+      "skills.sub": "Technologies and tools I use frequently",
+      "timeline.title": "Journey & Timeline",
+      "timeline.sub": "Key milestones in my development journey",
+      "projects.title": "Projects",
+      "projects.sub": "My open source projects and repositories",
+      "projects.searchPh": "Search projects...",
+      "notes.title": "Notes & Thoughts",
+      "notes.sub": "Short technical writings and development notes",
+      "notes.searchPh": "Search notes...",
+      "contact.title": "Contact",
+      "contact.sub": "Get in touch or discuss projects",
+      "contact.quickTitle": "Quick Links",
+      "contact.quickDesc": "Copy to clipboard with one click or send an email directly.",
+      "contact.copyBtn": "Copy",
+      "contact.copied": "Copied!",
+      "contact.leaveTitle": "Leave a Message",
+      "contact.namePh": "Your Name",
+      "contact.emailPh": "Your Email",
+      "contact.msgPh": "Your Message...",
+      "contact.sendBtn": "Send Message",
+      "contact.sentMsg": "Message received, thank you!",
+      "palette.inputPh": "Type a command or search sections...",
+      "palette.navHint": "Navigate ↑ ↓",
+      "palette.runHint": "Execute ↵",
+      "palette.closeHint": "Close ESC",
+      "palette.noMatch": "No matching commands found.",
+      "filter.all": "All",
+      "projects.empty": "No projects found.",
+      "notes.empty": "No notes shared yet."
+    }
+  };
+
   const themeBtn = $("theme-btn");
   const initTheme = () => {
     const saved = localStorage.getItem("theme");
@@ -38,8 +117,50 @@
     config: null,
     repos: [],
     activeLang: "ALL",
-    activeTag: "ALL"
+    activeTag: "ALL",
+    lang: localStorage.getItem("site_lang") || (navigator.language.startsWith("tr") ? "tr" : "en"),
+    matrixTimer: null,
+    typewriterTimer: null
   };
+
+  const t = (key) => TRANSLATIONS[state.lang]?.[key] || key;
+
+  const setLanguage = (lang) => {
+    state.lang = lang;
+    localStorage.setItem("site_lang", lang);
+    document.documentElement.lang = lang;
+
+    const langBtn = $("lang-btn");
+    if (langBtn) {
+      langBtn.textContent = lang === "tr" ? "EN" : "TR";
+    }
+
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      const key = el.dataset.i18n;
+      if (TRANSLATIONS[lang]?.[key]) {
+        el.textContent = TRANSLATIONS[lang][key];
+      }
+    });
+
+    document.querySelectorAll("[data-i18n-ph]").forEach((el) => {
+      const key = el.dataset.i18nPh;
+      if (TRANSLATIONS[lang]?.[key]) {
+        el.placeholder = TRANSLATIONS[lang][key];
+      }
+    });
+
+    if (state.config) {
+      renderProfile(state.config);
+      renderRepos();
+      renderNotes(state.config.posts);
+    }
+  };
+
+  const toggleLanguage = () => {
+    setLanguage(state.lang === "tr" ? "en" : "tr");
+  };
+
+  $("lang-btn")?.addEventListener("click", toggleLanguage);
 
   const loadData = async () => {
     const preview = localStorage.getItem("site_preview_data");
@@ -55,6 +176,11 @@
   const initTypewriter = (titles) => {
     const el = $("typewriter-text");
     if (!el || !Array.isArray(titles) || !titles.length) return;
+
+    if (state.typewriterTimer) {
+      clearTimeout(state.typewriterTimer);
+      state.typewriterTimer = null;
+    }
 
     let wordIdx = 0;
     let charIdx = 0;
@@ -81,7 +207,7 @@
         speed = 400;
       }
 
-      setTimeout(type, speed);
+      state.typewriterTimer = setTimeout(type, speed);
     };
 
     type();
@@ -120,18 +246,20 @@
 
       if (activityBox) {
         if (d.spotify) {
+          const listeningText = state.lang === "tr" ? "Dinliyor" : "Listening to";
           activityBox.innerHTML = `
             <span class="activity-badge">
               <svg viewBox="0 0 24 24" fill="#1db954"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
-              Dinliyor: <b>${d.spotify.song}</b> — ${d.spotify.artist}
+              ${listeningText}: <b>${d.spotify.song}</b> — ${d.spotify.artist}
             </span>
           `;
         } else if (d.activities && d.activities.length) {
           const act = d.activities.find((a) => a.type !== 4) || d.activities[0];
           if (act) {
+            const playingText = state.lang === "tr" ? "Oynuyor" : "Playing";
             activityBox.innerHTML = `
               <span class="activity-badge">
-                <span>🎮</span> Oynuyor: <b>${act.name}</b>
+                <span>🎮</span> ${playingText}: <b>${act.name}</b>
               </span>
             `;
           }
@@ -144,11 +272,15 @@
     document.title = data.siteTitle || "xKnorr";
     if ($("brand-name")) $("brand-name").textContent = data.heroTitle || "xKnorr";
     if ($("hero-title")) $("hero-title").textContent = data.heroTitle || "xKnorr";
-    if ($("hero-bio")) $("hero-bio").textContent = data.heroBio || "";
+
+    const bio = (state.lang === "en" && data.heroBio_en) ? data.heroBio_en : (data.heroBio || "");
+    if ($("hero-bio")) $("hero-bio").textContent = bio;
     if ($("footer-text")) $("footer-text").textContent = data.footerText || "";
 
-    const titles = data.titles && data.titles.length ? data.titles : [data.heroBio || "Developer & Owner"];
-    initTypewriter(titles);
+    const titlesList = (state.lang === "en" && data.titles_en && data.titles_en.length)
+      ? data.titles_en
+      : (data.titles && data.titles.length ? data.titles : [bio]);
+    initTypewriter(titlesList);
 
     const avatarBox = $("avatar-box");
     if (avatarBox) {
@@ -225,14 +357,18 @@
     }
     if (sec) sec.style.display = "block";
 
-    list.innerHTML = timeline.map((item) => `
-      <div class="timeline-item">
-        <div class="timeline-dot"></div>
-        <span class="timeline-year">${item.year}</span>
-        <h3 class="timeline-title">${item.title}</h3>
-        <p class="timeline-desc">${item.description}</p>
-      </div>
-    `).join("");
+    list.innerHTML = timeline.map((item) => {
+      const title = (state.lang === "en" && item.title_en) ? item.title_en : item.title;
+      const desc = (state.lang === "en" && item.description_en) ? item.description_en : item.description;
+      return `
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <span class="timeline-year">${item.year}</span>
+          <h3 class="timeline-title">${title}</h3>
+          <p class="timeline-desc">${desc}</p>
+        </div>
+      `;
+    }).join("");
   };
 
   const renderContact = (data) => {
@@ -253,7 +389,7 @@
         try {
           await navigator.clipboard.writeText(text);
           const orig = btn.textContent;
-          btn.textContent = "Kopyalandı!";
+          btn.textContent = t("contact.copied");
           btn.style.color = "var(--status-online)";
           setTimeout(() => {
             btn.textContent = orig;
@@ -267,7 +403,7 @@
       e.preventDefault();
       const msg = $("contact-form-msg");
       if (msg) {
-        msg.textContent = "Mesajınız alındı, teşekkürler!";
+        msg.textContent = t("contact.sentMsg");
         msg.className = "alert visible success";
         $("contact-form").reset();
         setTimeout(() => {
@@ -303,7 +439,7 @@
       renderRepoFilters();
       renderRepos();
     } catch {
-      if (status) status.textContent = "Projeler alınamadı.";
+      if (status) status.textContent = state.lang === "tr" ? "Projeler alınamadı." : "Failed to load projects.";
     }
   };
 
@@ -316,7 +452,7 @@
       return;
     }
     box.style.display = "flex";
-    box.innerHTML = `<button type="button" class="filter-btn ${state.activeLang === "ALL" ? "active" : ""}" data-lang="ALL">Tümü</button>` +
+    box.innerHTML = `<button type="button" class="filter-btn ${state.activeLang === "ALL" ? "active" : ""}" data-lang="ALL">${t("filter.all")}</button>` +
       langs.map((l) => `<button type="button" class="filter-btn ${state.activeLang === l ? "active" : ""}" data-lang="${l}">${l}</button>`).join("");
 
     box.querySelectorAll(".filter-btn").forEach((btn) => {
@@ -333,18 +469,25 @@
     const q = ($("projects-search")?.value || "").toLowerCase().trim();
     if (!list) return;
 
-    let items = state.repos;
+    let items = [];
 
-    if (items.length === 0 && state.config?.featuredProjects?.length) {
-      items = state.config.featuredProjects.map((p) => ({
-        name: p.name,
-        description: p.description,
-        language: p.language,
-        html_url: p.url,
-        homepage: p.homepage,
-        stargazers_count: 0,
-        forks_count: 0
+    if (state.config?.featuredProjects?.length) {
+      items = items.concat(state.config.featuredProjects.map((p) => {
+        const desc = (state.lang === "en" && p.description_en) ? p.description_en : p.description;
+        return {
+          name: p.name,
+          description: desc,
+          language: p.language,
+          html_url: p.url,
+          homepage: p.homepage,
+          stargazers_count: 0,
+          forks_count: 0
+        };
       }));
+    }
+
+    if (state.repos.length) {
+      items = items.concat(state.repos);
     }
 
     const filtered = items.filter((r) => {
@@ -354,9 +497,11 @@
     });
 
     if (filtered.length === 0) {
-      list.innerHTML = `<div class="empty-state">Gösterilecek proje bulunamadı.</div>`;
+      list.innerHTML = `<div class="empty-state">${t("projects.empty")}</div>`;
       return;
     }
+
+    const demoLabel = state.lang === "tr" ? "Canlı Demo" : "Live Demo";
 
     list.innerHTML = filtered.map((r) => `
       <article class="card">
@@ -365,7 +510,7 @@
             <h3 class="card-title">${r.name}</h3>
             ${r.language ? `<span class="badge">${r.language}</span>` : ""}
           </div>
-          <p class="card-desc">${r.description || "Açıklama bulunmuyor."}</p>
+          <p class="card-desc">${r.description || (state.lang === "tr" ? "Açıklama bulunmuyor." : "No description available.")}</p>
           <div class="card-meta">
             ${r.stargazers_count ? `<span>★ ${r.stargazers_count}</span>` : ""}
             ${r.forks_count ? `<span>⑂ ${r.forks_count}</span>` : ""}
@@ -373,7 +518,7 @@
         </div>
         <div class="card-actions">
           ${r.html_url ? `<a href="${r.html_url}" target="_blank" rel="noreferrer" class="btn-sm">GitHub</a>` : ""}
-          ${r.homepage ? `<a href="${r.homepage}" target="_blank" rel="noreferrer" class="btn-sm primary">Canlı Demo</a>` : ""}
+          ${r.homepage ? `<a href="${r.homepage}" target="_blank" rel="noreferrer" class="btn-sm primary">${demoLabel}</a>` : ""}
         </div>
       </article>
     `).join("");
@@ -388,11 +533,14 @@
     const items = [...(posts || [])].sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
 
     if (filterBox) {
-      const tags = Array.from(new Set(items.map((p) => p.tag).filter(Boolean))).sort();
+      const tags = Array.from(new Set(items.map((p) => {
+        return (state.lang === "en" && p.tag_en) ? p.tag_en : p.tag;
+      }).filter(Boolean))).sort();
+
       if (tags.length > 1) {
         filterBox.style.display = "flex";
-        filterBox.innerHTML = `<button type="button" class="filter-btn ${state.activeTag === "ALL" ? "active" : ""}" data-tag="ALL">Tümü</button>` +
-          tags.map((t) => `<button type="button" class="filter-btn ${state.activeTag === t ? "active" : ""}" data-tag="${t}">${t}</button>`).join("");
+        filterBox.innerHTML = `<button type="button" class="filter-btn ${state.activeTag === "ALL" ? "active" : ""}" data-tag="ALL">${t("filter.all")}</button>` +
+          tags.map((tg) => `<button type="button" class="filter-btn ${state.activeTag === tg ? "active" : ""}" data-tag="${tg}">${tg}</button>`).join("");
 
         filterBox.querySelectorAll(".filter-btn").forEach((btn) => {
           btn.addEventListener("click", () => {
@@ -406,33 +554,146 @@
     }
 
     const filtered = items.filter((p) => {
-      const matchTag = state.activeTag === "ALL" || p.tag === state.activeTag;
-      const matchQ = !q || p.title.toLowerCase().includes(q) || (p.summary && p.summary.toLowerCase().includes(q));
+      const tag = (state.lang === "en" && p.tag_en) ? p.tag_en : p.tag;
+      const title = (state.lang === "en" && p.title_en) ? p.title_en : p.title;
+      const summary = (state.lang === "en" && p.summary_en) ? p.summary_en : p.summary;
+
+      const matchTag = state.activeTag === "ALL" || tag === state.activeTag;
+      const matchQ = !q || title.toLowerCase().includes(q) || (summary && summary.toLowerCase().includes(q));
       return matchTag && matchQ;
     });
 
     if (filtered.length === 0) {
-      list.innerHTML = `<div class="empty-state">Henüz paylaşılan bir not bulunmuyor.</div>`;
+      list.innerHTML = `<div class="empty-state">${t("notes.empty")}</div>`;
       return;
     }
 
-    list.innerHTML = filtered.map((p) => `
-      <article class="card">
-        <div class="card-top">
-          <div class="card-row">
-            ${p.tag ? `<span class="badge">${p.tag}</span>` : "<span></span>"}
-            <span class="card-meta">${p.date || ""}</span>
+    const reactions = JSON.parse(localStorage.getItem("post_reactions") || "{}");
+    const openLinkLabel = state.lang === "tr" ? "Bağlantıyı Aç →" : "Open Link →";
+
+    list.innerHTML = filtered.map((p) => {
+      const tag = (state.lang === "en" && p.tag_en) ? p.tag_en : p.tag;
+      const title = (state.lang === "en" && p.title_en) ? p.title_en : p.title;
+      const summary = (state.lang === "en" && p.summary_en) ? p.summary_en : p.summary;
+
+      return `
+        <article class="card">
+          <div class="card-top">
+            <div class="card-row">
+              ${tag ? `<span class="badge">${tag}</span>` : "<span></span>"}
+              <span class="card-meta">${p.date || ""}</span>
+            </div>
+            <h3 class="card-title">${title}</h3>
+            <div class="card-desc">${parseMarkdown(summary)}</div>
           </div>
-          <h3 class="card-title">${p.title}</h3>
-          <div class="card-desc">${parseMarkdown(p.summary)}</div>
-        </div>
-        ${p.url ? `
           <div class="card-actions">
-            <a href="${p.url}" target="_blank" rel="noreferrer" class="btn-sm">Bağlantıyı Aç →</a>
+            ${p.url ? `<a href="${p.url}" target="_blank" rel="noreferrer" class="btn-sm">${openLinkLabel}</a>` : ""}
+            <button type="button" class="reaction-btn" data-id="${p.id}" title="${state.lang === "tr" ? "Beğen" : "Clap"}">
+              <span>👏</span>
+              <span class="reaction-count" id="react-${p.id}">${reactions[p.id] || 0}</span>
+            </button>
           </div>
-        ` : ""}
-      </article>
-    `).join("");
+        </article>
+      `;
+    }).join("");
+
+    list.querySelectorAll(".reaction-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.dataset.id;
+        const cur = JSON.parse(localStorage.getItem("post_reactions") || "{}");
+        cur[id] = (cur[id] || 0) + 1;
+        localStorage.setItem("post_reactions", JSON.stringify(cur));
+        const countEl = $(`react-${id}`);
+        if (countEl) countEl.textContent = cur[id];
+      });
+    });
+  };
+
+  const startMatrix = () => {
+    const canvas = $("matrix-canvas");
+    if (!canvas) return;
+    canvas.classList.add("active");
+    const ctx = canvas.getContext("2d");
+    canvas.width = canvas.parentElement.clientWidth;
+    canvas.height = canvas.parentElement.clientHeight;
+
+    const chars = "01xKnorr<>/{}=+*";
+    const fontSize = 14;
+    const columns = Math.floor(canvas.width / fontSize);
+    const drops = Array(columns).fill(1);
+
+    if (state.matrixTimer) clearInterval(state.matrixTimer);
+
+    state.matrixTimer = setInterval(() => {
+      ctx.fillStyle = "rgba(9, 13, 22, 0.1)";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#22c55e";
+      ctx.font = `${fontSize}px monospace`;
+
+      drops.forEach((y, i) => {
+        const text = chars[Math.floor(Math.random() * chars.length)];
+        ctx.fillText(text, i * fontSize, y * fontSize);
+        if (y * fontSize > canvas.height && Math.random() > 0.975) {
+          drops[i] = 0;
+        }
+        drops[i]++;
+      });
+    }, 45);
+  };
+
+  const stopMatrix = () => {
+    if (state.matrixTimer) {
+      clearInterval(state.matrixTimer);
+      state.matrixTimer = null;
+    }
+    const canvas = $("matrix-canvas");
+    if (canvas) {
+      canvas.classList.remove("active");
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+  };
+
+  const triggerConfetti = () => {
+    const canvas = $("confetti-canvas");
+    if (!canvas) return;
+    canvas.classList.add("active");
+    const ctx = canvas.getContext("2d");
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const particles = Array.from({ length: 90 }, () => ({
+      x: canvas.width / 2,
+      y: canvas.height / 2,
+      vx: (Math.random() - 0.5) * 16,
+      vy: (Math.random() - 0.5) * 16 - 3,
+      size: Math.random() * 8 + 4,
+      color: ["#38bdf8", "#22c55e", "#f59e0b", "#ec4899", "#8b5cf6"][Math.floor(Math.random() * 5)],
+      life: 100
+    }));
+
+    const anim = () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      let alive = false;
+      particles.forEach((p) => {
+        if (p.life > 0) {
+          alive = true;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.25;
+          p.life--;
+          ctx.fillStyle = p.color;
+          ctx.fillRect(p.x, p.y, p.size, p.size);
+        }
+      });
+
+      if (alive) {
+        requestAnimationFrame(anim);
+      } else {
+        canvas.classList.remove("active");
+      }
+    };
+    anim();
   };
 
   const initTerminal = () => {
@@ -449,8 +710,10 @@
       if (isOpen) {
         input.focus();
         if (!output.children.length) {
-          printOutput("xKnorr Terminal Environment [v1.0.0]\nKomutları görmek için 'help' yazın.\n");
+          printOutput(`xKnorr Terminal Environment [v1.2.0]\n${state.lang === "tr" ? "Komut listesi için 'help' yazın." : "Type 'help' for available commands."}\n`);
         }
+      } else {
+        stopMatrix();
       }
     };
 
@@ -459,15 +722,6 @@
 
     overlay.addEventListener("click", (e) => {
       if (e.target === overlay) toggleTerminal();
-    });
-
-    window.addEventListener("keydown", (e) => {
-      if ((e.ctrlKey || e.metaKey) && (e.key === "`" || e.key === "k")) {
-        e.preventDefault();
-        toggleTerminal();
-      } else if (e.key === "Escape" && overlay.classList.contains("open")) {
-        toggleTerminal();
-      }
     });
 
     const printOutput = (text, isCmd = false) => {
@@ -483,6 +737,9 @@
     };
 
     input.addEventListener("keydown", (e) => {
+      if (state.matrixTimer) {
+        stopMatrix();
+      }
       if (e.key !== "Enter") return;
       const cmd = input.value.trim();
       input.value = "";
@@ -495,46 +752,71 @@
 
       switch (mainCmd) {
         case "help":
-          printOutput(`Kullanılabilir Komutlar:
+          if (state.lang === "tr") {
+            printOutput(`Kullanılabilir Komutlar:
   about      : Hakkımda özet bilgi
   skills     : Kullandığım teknolojiler
-  projects   : Açık kaynak projeler
+  projects   : Açık kaynak ve vitrin projeleri
   posts      : Son paylaşılan notlar
-  timeline   : Zaman çizelgesi & deneyim
-  contact    : İletişim bilgileri
+  timeline   : Deneyim ve gelişim aşamaları
+  contact    : İletişim bağlantıları
   theme      : Temayı değiştir ('theme light' veya 'theme dark')
-  clear      : Ekranı temizle
-  sudo       : Özel yetki dene
+  matrix     : Matrix dijital yağmur efekti
+  clear, cls : Ekranı temizle
+  sudo       : Özel yetki
   exit       : Terminali kapat`);
+          } else {
+            printOutput(`Available Commands:
+  about      : Bio & summary
+  skills     : Technologies & tools
+  projects   : Open source & featured projects
+  posts      : Recent articles and notes
+  timeline   : Experience milestones
+  contact    : Contact links
+  theme      : Change theme ('theme light' or 'theme dark')
+  matrix     : Matrix rain effect
+  clear, cls : Clear terminal screen
+  sudo       : Superuser mode
+  exit       : Close terminal`);
+          }
           break;
 
         case "about":
-          printOutput(`${state.config?.heroTitle || "xKnorr"} — ${state.config?.heroBio || ""}`);
+          const bio = (state.lang === "en" && state.config?.heroBio_en) ? state.config.heroBio_en : state.config?.heroBio;
+          printOutput(`${state.config?.heroTitle || "xKnorr"} — ${bio || ""}`);
           break;
 
         case "skills":
-          printOutput(`Teknolojiler: ${(state.config?.skills || []).join(", ")}`);
+          printOutput(`Skills: ${(state.config?.skills || []).join(", ")}`);
           break;
 
         case "projects":
-          const repoNames = (state.repos.length ? state.repos : state.config?.featuredProjects || [])
+          const allProjects = (state.config?.featuredProjects || []).concat(state.repos || []);
+          const repoNames = allProjects
             .map((r) => `• ${r.name}: ${r.description || ""}`)
             .join("\n");
-          printOutput(repoNames || "Kayıtlı proje bulunamadı.");
+          printOutput(repoNames || "No projects found.");
           break;
 
         case "posts":
           const postTitles = (state.config?.posts || [])
-            .map((p) => `• [${p.date || ""}] ${p.title}`)
+            .map((p) => {
+              const title = (state.lang === "en" && p.title_en) ? p.title_en : p.title;
+              return `• [${p.date || ""}] ${title}`;
+            })
             .join("\n");
-          printOutput(postTitles || "Not bulunamadı.");
+          printOutput(postTitles || "No notes found.");
           break;
 
         case "timeline":
           const timeList = (state.config?.timeline || [])
-            .map((t) => `[${t.year}] ${t.title}: ${t.description}`)
+            .map((item) => {
+              const title = (state.lang === "en" && item.title_en) ? item.title_en : item.title;
+              const desc = (state.lang === "en" && item.description_en) ? item.description_en : item.description;
+              return `[${item.year}] ${title}: ${desc}`;
+            })
             .join("\n");
-          printOutput(timeList || "Zaman çizelgesi boş.");
+          printOutput(timeList || "Timeline is empty.");
           break;
 
         case "contact":
@@ -543,18 +825,25 @@ E-Posta : ${state.config?.socialLinks?.email || "iletisim@xknorr.dev"}
 Discord : ${state.config?.discordTag || "xknorr"}`);
           break;
 
+        case "matrix":
+          printOutput(state.lang === "tr" ? "Matrix başlatıldı... Durdurmak için herhangi bir tuşa basın." : "Matrix started... Press any key to stop.");
+          startMatrix();
+          break;
+
         case "theme":
           if (parts[1] === "light" || parts[1] === "dark") {
             setTheme(parts[1]);
-            printOutput(`Tema '${parts[1]}' olarak ayarlandı.`);
+            printOutput(`Theme set to '${parts[1]}'.`);
           } else {
             toggleTheme();
-            printOutput("Tema değiştirildi.");
+            printOutput("Theme toggled.");
           }
           break;
 
         case "clear":
+        case "cls":
           output.innerHTML = "";
+          stopMatrix();
           break;
 
         case "sudo":
@@ -566,8 +855,138 @@ Discord : ${state.config?.discordTag || "xknorr"}`);
           break;
 
         default:
-          printOutput(`Komut bulunamadı: '${cmd}'. Yardım için 'help' yazın.`);
+          printOutput(state.lang === "tr" ? `Komut bulunamadı: '${cmd}'. Yardım için 'help' yazın.` : `Command not found: '${cmd}'. Type 'help' for commands.`);
           break;
+      }
+    });
+  };
+
+  const initPalette = () => {
+    const overlay = $("palette-overlay");
+    const input = $("palette-input");
+    const list = $("palette-list");
+    const cmdBtn = $("cmd-btn");
+
+    if (!overlay || !input || !list) return;
+
+    const getActions = () => [
+      { id: "projeler", label: state.lang === "tr" ? "Projeler Bölümüne Git" : "Go to Projects Section", icon: "📦", run: () => $("projeler")?.scrollIntoView({ behavior: "smooth" }) },
+      { id: "notlar", label: state.lang === "tr" ? "Notlar ve Yazılara Git" : "Go to Notes & Articles", icon: "📝", run: () => $("notlar")?.scrollIntoView({ behavior: "smooth" }) },
+      { id: "zaman", label: state.lang === "tr" ? "Gelişim & Zaman Çizelgesi" : "Go to Timeline", icon: "⏳", run: () => $("zaman-cizelgesi")?.scrollIntoView({ behavior: "smooth" }) },
+      { id: "iletisim", label: state.lang === "tr" ? "İletişim Bölümüne Git" : "Go to Contact Section", icon: "📬", run: () => $("iletisim")?.scrollIntoView({ behavior: "smooth" }) },
+      { id: "lang", label: state.lang === "tr" ? "Switch to English" : "Türkçe'ye Geç", icon: "🌐", run: () => toggleLanguage() },
+      { id: "term", label: state.lang === "tr" ? "Terminali Aç" : "Open Terminal", icon: "💻", run: () => $("term-toggle-btn")?.click() },
+      { id: "theme", label: state.lang === "tr" ? "Temayı Değiştir" : "Toggle Dark / Light Theme", icon: "🌓", run: () => toggleTheme() },
+      { id: "github", label: state.lang === "tr" ? "GitHub Profilini Aç" : "Open GitHub Profile", icon: "🔗", run: () => window.open(`https://github.com/${state.config?.githubUsername || "xKnorr"}`, "_blank") },
+      { id: "email", label: state.lang === "tr" ? "E-Posta Adresini Kopyala" : "Copy Email Address", icon: "📋", run: () => navigator.clipboard.writeText(state.config?.socialLinks?.email || "iletisim@xknorr.dev") },
+      { id: "admin", label: state.lang === "tr" ? "Yönetim Paneline Git" : "Go to Admin Dashboard", icon: "⚙️", run: () => { window.location.href = "admin.html"; } }
+    ];
+
+    let selectedIdx = 0;
+    let filtered = getActions();
+
+    const renderItems = () => {
+      if (!filtered.length) {
+        list.innerHTML = `<div style="padding: 12px; color: var(--text-muted); font-size: 0.88rem; text-align: center;">${t("palette.noMatch")}</div>`;
+        return;
+      }
+      const selectHint = state.lang === "tr" ? "↵ Seç" : "↵ Select";
+      list.innerHTML = filtered.map((act, i) => `
+        <div class="palette-item ${i === selectedIdx ? "selected" : ""}" data-idx="${i}">
+          <div class="palette-item-left">
+            <span>${act.icon}</span>
+            <span>${act.label}</span>
+          </div>
+          <span class="palette-hint">${selectHint}</span>
+        </div>
+      `).join("");
+
+      list.querySelectorAll(".palette-item").forEach((el) => {
+        el.addEventListener("click", () => {
+          const idx = parseInt(el.dataset.idx, 10);
+          executeAction(idx);
+        });
+      });
+    };
+
+    const executeAction = (idx) => {
+      const act = filtered[idx];
+      if (act) {
+        closePalette();
+        act.run();
+      }
+    };
+
+    const openPalette = () => {
+      overlay.classList.add("open");
+      input.value = "";
+      filtered = getActions();
+      selectedIdx = 0;
+      renderItems();
+      input.focus();
+    };
+
+    const closePalette = () => {
+      overlay.classList.remove("open");
+    };
+
+    cmdBtn?.addEventListener("click", openPalette);
+
+    overlay.addEventListener("click", (e) => {
+      if (e.target === overlay) closePalette();
+    });
+
+    input.addEventListener("input", () => {
+      const q = input.value.toLowerCase().trim();
+      filtered = getActions().filter((a) => a.label.toLowerCase().includes(q));
+      selectedIdx = 0;
+      renderItems();
+    });
+
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        selectedIdx = (selectedIdx + 1) % filtered.length;
+        renderItems();
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        selectedIdx = (selectedIdx - 1 + filtered.length) % filtered.length;
+        renderItems();
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        executeAction(selectedIdx);
+      } else if (e.key === "Escape") {
+        closePalette();
+      }
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        if (overlay.classList.contains("open")) {
+          closePalette();
+        } else {
+          openPalette();
+        }
+      } else if (e.key === "Escape" && overlay.classList.contains("open")) {
+        closePalette();
+      }
+    });
+  };
+
+  const initKonami = () => {
+    const seq = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"];
+    let idx = 0;
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key.toLowerCase() === seq[idx].toLowerCase()) {
+        idx++;
+        if (idx === seq.length) {
+          triggerConfetti();
+          idx = 0;
+        }
+      } else {
+        idx = 0;
       }
     });
   };
@@ -577,10 +996,12 @@ Discord : ${state.config?.discordTag || "xknorr"}`);
 
   loadData().then((data) => {
     state.config = data;
-    renderProfile(data);
-    renderNotes(data.posts);
+    setLanguage(state.lang);
+    renderRepos();
     setupCopyButtons();
     initTerminal();
+    initPalette();
+    initKonami();
     if (data.githubUsername) {
       loadRepos(data.githubUsername);
     }

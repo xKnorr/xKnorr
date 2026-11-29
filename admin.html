@@ -57,15 +57,26 @@
             </div>
           </div>
 
-          <div class="field">
-            <label for="input-hero-bio">Biyografi / Tanıtım</label>
-            <textarea id="input-hero-bio" rows="2"></textarea>
+          <div class="row-2">
+            <div class="field">
+              <label for="input-hero-bio">Biyografi (Türkçe)</label>
+              <textarea id="input-hero-bio" rows="2"></textarea>
+            </div>
+            <div class="field">
+              <label for="input-hero-bio-en">Biyografi (İngilizce)</label>
+              <textarea id="input-hero-bio-en" rows="2" placeholder="Bio in English..."></textarea>
+            </div>
           </div>
 
-          <div class="field">
-            <label for="input-titles">Daktilo Unvanları (Virgülle ayırın)</label>
-            <input type="text" id="input-titles" placeholder="Developer & Owner, Open Source Enthusiast, Systems Tinkerer..." />
-            <small>Hero alanında sırayla yazılıp silinen unvanlar.</small>
+          <div class="row-2">
+            <div class="field">
+              <label for="input-titles">Daktilo Unvanları (Türkçe)</label>
+              <input type="text" id="input-titles" placeholder="Developer & Owner, Açık Kaynak..." />
+            </div>
+            <div class="field">
+              <label for="input-titles-en">Daktilo Unvanları (İngilizce)</label>
+              <input type="text" id="input-titles-en" placeholder="Developer & Owner, Open Source..." />
+            </div>
           </div>
 
           <div class="row-2">
@@ -130,21 +141,74 @@
       </section>
 
       <section class="panel">
-        <h2>Zaman Çizelgesi (Deneyim & Gelişim)</h2>
-        <form id="timeline-form" class="form-grid">
+        <h2>Öne Çıkan / Özel Projeler</h2>
+        <form id="featured-form" class="form-grid">
           <div class="row-2">
             <div class="field">
-              <label for="time-year">Yıl / Dönem</label>
-              <input type="text" id="time-year" placeholder="Örn: 2026 veya 2024 - 2025" required />
+              <label for="feat-name">Proje Adı</label>
+              <input type="text" id="feat-name" placeholder="Örn: Web Uygulaması" required />
             </div>
             <div class="field">
-              <label for="time-title">Aşama / Başlık</label>
-              <input type="text" id="time-title" placeholder="Örn: Modern Web & Açık Kaynak" required />
+              <label for="feat-lang">Programlama Dili</label>
+              <input type="text" id="feat-lang" placeholder="Örn: TypeScript, Python" />
             </div>
           </div>
+          <div class="row-2">
+            <div class="field">
+              <label for="feat-desc">Açıklama (Türkçe)</label>
+              <textarea id="feat-desc" rows="2" placeholder="Projenin amacı..." required></textarea>
+            </div>
+            <div class="field">
+              <label for="feat-desc-en">Açıklama (İngilizce)</label>
+              <textarea id="feat-desc-en" rows="2" placeholder="Description in English..."></textarea>
+            </div>
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label for="feat-url">GitHub / Kod Linki</label>
+              <input type="url" id="feat-url" placeholder="https://github.com/..." />
+            </div>
+            <div class="field">
+              <label for="feat-demo">Canlı Demo Linki</label>
+              <input type="url" id="feat-demo" placeholder="https://..." />
+            </div>
+          </div>
+          <div class="btn-bar">
+            <button type="submit" id="feat-submit-btn" class="btn">Proje Ekle</button>
+          </div>
+        </form>
+        <div id="feat-msg" class="alert"></div>
+
+        <h3 class="panel-subhead">Kayıtlı Özel Projeler</h3>
+        <div id="admin-featured-list" class="admin-featured-list"></div>
+      </section>
+
+      <section class="panel">
+        <h2>Zaman Çizelgesi (Deneyim & Gelişim)</h2>
+        <form id="timeline-form" class="form-grid">
           <div class="field">
-            <label for="time-desc">Açıklama</label>
-            <textarea id="time-desc" rows="2" placeholder="Neler öğrendin, ne yaptın..." required></textarea>
+            <label for="time-year">Yıl / Dönem</label>
+            <input type="text" id="time-year" placeholder="Örn: 2026 veya 2024 - 2025" required />
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label for="time-title">Aşama Başlığı (Türkçe)</label>
+              <input type="text" id="time-title" placeholder="Örn: Modern Web & Açık Kaynak" required />
+            </div>
+            <div class="field">
+              <label for="time-title-en">Aşama Başlığı (İngilizce)</label>
+              <input type="text" id="time-title-en" placeholder="Title in English..." />
+            </div>
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label for="time-desc">Açıklama (Türkçe)</label>
+              <textarea id="time-desc" rows="2" placeholder="Neler öğrendin, ne yaptın..." required></textarea>
+            </div>
+            <div class="field">
+              <label for="time-desc-en">Açıklama (İngilizce)</label>
+              <textarea id="time-desc-en" rows="2" placeholder="Description in English..."></textarea>
+            </div>
           </div>
           <div class="btn-bar">
             <button type="submit" id="time-submit-btn" class="btn">Aşama Ekle</button>
@@ -161,12 +225,23 @@
         <form id="post-form" class="form-grid">
           <div class="row-2">
             <div class="field">
-              <label for="post-title">Başlık</label>
+              <label for="post-title">Başlık (Türkçe)</label>
               <input type="text" id="post-title" required />
             </div>
             <div class="field">
-              <label for="post-tag">Kategori / Etiket</label>
+              <label for="post-title-en">Başlık (İngilizce)</label>
+              <input type="text" id="post-title-en" placeholder="Title in English..." />
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label for="post-tag">Kategori (Türkçe)</label>
               <input type="text" id="post-tag" placeholder="Not, Duyuru, vb." />
+            </div>
+            <div class="field">
+              <label for="post-tag-en">Kategori (İngilizce)</label>
+              <input type="text" id="post-tag-en" placeholder="Note, Announcement, etc." />
             </div>
           </div>
 
@@ -181,9 +256,15 @@
             </div>
           </div>
 
-          <div class="field">
-            <label for="post-summary">Özet / İçerik (Markdown kod blokları desteklenir)</label>
-            <textarea id="post-summary" rows="3" required placeholder="`kod` veya ```kod bloğu``` kullanabilirsiniz"></textarea>
+          <div class="row-2">
+            <div class="field">
+              <label for="post-summary">İçerik (Türkçe)</label>
+              <textarea id="post-summary" rows="3" required placeholder="`kod` veya ```kod bloğu``` kullanabilirsiniz"></textarea>
+            </div>
+            <div class="field">
+              <label for="post-summary-en">İçerik (İngilizce)</label>
+              <textarea id="post-summary-en" rows="3" placeholder="Content in English..."></textarea>
+            </div>
           </div>
 
           <div class="btn-bar">

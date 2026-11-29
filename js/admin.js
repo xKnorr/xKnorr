@@ -90,7 +90,9 @@
     $("input-site-title").value = data.siteTitle || "";
     $("input-hero-title").value = data.heroTitle || "";
     $("input-hero-bio").value = data.heroBio || "";
+    $("input-hero-bio-en").value = data.heroBio_en || "";
     $("input-titles").value = Array.isArray(data.titles) ? data.titles.join(", ") : "";
+    $("input-titles-en").value = Array.isArray(data.titles_en) ? data.titles_en.join(", ") : "";
     $("input-avatar-url").value = data.avatarUrl || "";
     $("input-footer-text").value = data.footerText || "";
 
@@ -105,8 +107,68 @@
 
     $("json-output").value = JSON.stringify(data, null, 2);
     renderPosts(data.posts || []);
+    renderFeaturedAdmin(data.featuredProjects || []);
     renderTimelineAdmin(data.timeline || []);
   };
+
+  const renderFeaturedAdmin = (items) => {
+    const list = $("admin-featured-list");
+    if (!list) return;
+
+    if (!items.length) {
+      list.innerHTML = `<div class="empty-state">Henüz eklenmiş özel proje yok.</div>`;
+      return;
+    }
+
+    list.innerHTML = items.map((p, idx) => `
+      <div class="featured-admin-card">
+        <div>
+          <h4 class="featured-admin-title">${p.name} ${p.language ? `(${p.language})` : ""}</h4>
+          <p class="featured-admin-desc">${p.description || ""}</p>
+        </div>
+        <button type="button" class="btn-sm del-feat-btn" data-idx="${idx}">Sil</button>
+      </div>
+    `).join("");
+
+    list.querySelectorAll(".del-feat-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const data = await getData();
+        const targetIdx = parseInt(btn.dataset.idx, 10);
+        data.featuredProjects = (data.featuredProjects || []).filter((_, i) => i !== targetIdx);
+        localStorage.setItem(KEYS.preview, JSON.stringify(data));
+        await refreshUI();
+        notify("feat-msg", "Özel proje silindi.", "success");
+      });
+    });
+  };
+
+  $("featured-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const name = $("feat-name").value.trim();
+    const lang = $("feat-lang").value.trim();
+    const desc = $("feat-desc").value.trim();
+    const descEn = $("feat-desc-en").value.trim();
+    const url = $("feat-url").value.trim();
+    const demo = $("feat-demo").value.trim();
+    if (!name || !desc) return;
+
+    const data = await getData();
+    const feat = data.featuredProjects || [];
+    feat.unshift({
+      name,
+      description: desc,
+      description_en: descEn,
+      language: lang,
+      url,
+      homepage: demo
+    });
+
+    data.featuredProjects = feat;
+    localStorage.setItem(KEYS.preview, JSON.stringify(data));
+    $("featured-form").reset();
+    await refreshUI();
+    notify("feat-msg", "Özel proje eklendi.", "success");
+  });
 
   const renderTimelineAdmin = (items) => {
     const list = $("admin-timeline-list");
@@ -121,7 +183,7 @@
       <div class="timeline-admin-card">
         <div>
           <span class="timeline-admin-year">${t.year}</span>
-          <h4 class="timeline-admin-title">${t.title}</h4>
+          <h4 class="timeline-admin-title">${t.title} ${t.title_en ? ` / ${t.title_en}` : ""}</h4>
           <p class="timeline-admin-desc">${t.description}</p>
         </div>
         <button type="button" class="btn-sm del-time-btn" data-id="${t.id}">Sil</button>
@@ -143,7 +205,9 @@
     e.preventDefault();
     const year = $("time-year").value.trim();
     const title = $("time-title").value.trim();
+    const titleEn = $("time-title-en").value.trim();
     const desc = $("time-desc").value.trim();
+    const descEn = $("time-desc-en").value.trim();
     if (!year || !title) return;
 
     const data = await getData();
@@ -152,7 +216,9 @@
       id: `time-${Date.now()}`,
       year,
       title,
-      description: desc
+      title_en: titleEn,
+      description: desc,
+      description_en: descEn
     });
 
     data.timeline = timeline;
@@ -203,10 +269,13 @@
   const startEdit = (p) => {
     editingId = p.id;
     $("post-title").value = p.title || "";
+    $("post-title-en").value = p.title_en || "";
     $("post-tag").value = p.tag || "";
+    $("post-tag-en").value = p.tag_en || "";
     $("post-date").value = p.date || "";
     $("post-url").value = p.url || "";
     $("post-summary").value = p.summary || "";
+    $("post-summary-en").value = p.summary_en || "";
 
     $("post-submit-btn").textContent = "Güncelle";
     $("cancel-edit-btn").hidden = false;
@@ -216,6 +285,9 @@
   const resetPostForm = () => {
     editingId = null;
     $("post-form").reset();
+    $("post-title-en").value = "";
+    $("post-tag-en").value = "";
+    $("post-summary-en").value = "";
     $("post-date").value = new Date().toISOString().split("T")[0];
     $("post-submit-btn").textContent = "Not Ekle";
     $("cancel-edit-btn").hidden = true;
@@ -274,7 +346,9 @@
       siteTitle: $("input-site-title").value.trim(),
       heroTitle: $("input-hero-title").value.trim(),
       heroBio: $("input-hero-bio").value.trim(),
+      heroBio_en: $("input-hero-bio-en").value.trim(),
       titles: $("input-titles").value.split(",").map((s) => s.trim()).filter(Boolean),
+      titles_en: $("input-titles-en").value.split(",").map((s) => s.trim()).filter(Boolean),
       avatarUrl: $("input-avatar-url").value.trim(),
       discordId: $("input-discord-id").value.trim(),
       discordTag: $("input-discord-tag").value.trim(),
@@ -304,7 +378,11 @@
   $("post-form")?.addEventListener("submit", async (e) => {
     e.preventDefault();
     const title = $("post-title").value.trim();
+    const titleEn = $("post-title-en").value.trim();
     const summary = $("post-summary").value.trim();
+    const summaryEn = $("post-summary-en").value.trim();
+    const tag = $("post-tag").value.trim() || "Not";
+    const tagEn = $("post-tag-en").value.trim() || "Note";
     if (!title || !summary) return;
 
     const data = await getData();
@@ -313,9 +391,12 @@
     const item = {
       id: editingId || `post-${Date.now()}`,
       title,
-      tag: $("post-tag").value.trim() || "Not",
+      title_en: titleEn,
+      tag,
+      tag_en: tagEn,
       date: $("post-date").value || new Date().toISOString().split("T")[0],
-      summary
+      summary,
+      summary_en: summaryEn
     };
     const url = $("post-url").value.trim();
     if (url) item.url = url;
